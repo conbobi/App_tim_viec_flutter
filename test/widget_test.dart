@@ -1,30 +1,35 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:app_tim_viec_flutter/main.dart';
+// Import class App chính của bạn
+import 'package:app_tim_viec_flutter/app/app.dart'; 
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(MyApp());
+  testWidgets('Kiểm tra màn hình Login hiển thị đúng', (WidgetTester tester) async {
+    // 1. Build App
+    // QUAN TRỌNG: Vì dùng Riverpod, phải bọc App trong ProviderScope
+    // Nếu không có ProviderScope, test sẽ báo lỗi "No ProviderScope found"
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: App(),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // 2. Chờ cho các animation/chuyển trang hoàn tất (vì App có Router chuyển hướng)
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // 3. Kiểm tra xem các phần tử của màn hình Login có xuất hiện không
+    // (Dựa trên code Login bạn đã viết trước đó)
+    
+    // Tìm xem có chữ "Login" hoặc "Đăng nhập" nào trên màn hình không
+    // Lưu ý: Sửa chuỗi text này khớp với title trong AppBar hoặc Button của bạn
+    expect(find.text('Đăng nhập'), findsOneWidget); 
+    
+    // Tìm xem có ô nhập liệu (TextField) nào không (thường là Email và Pass)
+    expect(find.byType(TextField), findsAtLeastNWidgets(1));
 
-    // Verify that our counter has incremented.
+    // 4. Kiểm tra chắc chắn là KHÔNG CÓ số 0 (của app mặc định cũ)
     expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
   });
 }

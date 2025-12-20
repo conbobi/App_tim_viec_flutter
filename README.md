@@ -170,10 +170,6 @@ Hệ thống xác thực hỗ trợ hai vai trò người dùng với luồng x�
   - `AuthStateProvider`
   - `SessionManager`
 
-**Màn hình minh họa:**
-
-![Login Screen](screenshots/login_page.png)
-
 ---
 
 ### 4.2. Quản lý việc làm

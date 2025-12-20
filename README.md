@@ -143,7 +143,7 @@ C:.
         ├── views
         └── widgets
 
----
+```
 
 ## 3. Công nghệ sử dụng
 

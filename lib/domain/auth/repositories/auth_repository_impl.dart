@@ -1,37 +1,64 @@
-import '../../../../core/services/auth_service.dart';
+// domain/auth/repositories/auth_repository_impl.dart
+
 import '../models/user_model.dart';
 import 'auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/services/database_service.dart';
-class AuthRepositoryImpl implements AuthRepository {
-  final AuthService _service;
-  final DatabaseService _dbService; // Thêm biến này
-  AuthRepositoryImpl(this._service, this._dbService);
+// ❌ Xóa import cũ
+// import '../../../../core/services/database_service.dart'; 
+// import '../../../core/services/firebase_auth_service.dart';
 
+// ✅ Thêm import mới
+import '../../../core/services/local_auth_service.dart'; 
+import '../../../core/services/sqlite_service.dart';
+
+class AuthRepositoryImpl implements AuthRepository {
+  // ✅ Thay đổi dependency
+  final LocalAuthService _authService;
+  final SQLiteService _dbService; 
+
+  // ✅ Cập nhật constructor
+  AuthRepositoryImpl(this._authService, this._dbService);
+
+@override
+Future<void> updateProfile(UserModel user) async {
+  try {
+    // Chuyển model sang Map, lưu ý SQLiteService.update nhận (table, id, data)
+    final data = user.toSqlite();
+    
+    // Loại bỏ password_hash hoặc các trường không cần cập nhật nếu cần
+// 2. Gọi hàm update đúng cú pháp của SQLiteService
+    // Chúng ta truyền: Tên bảng, Dữ liệu Map, Điều kiện where, và Giá trị của điều kiện
+    await _dbService.update(
+      'users', 
+      data, 
+      where: 'id = ?', 
+      whereArgs: [user.id],
+    );
+  } catch (e) {
+    throw Exception("Cập nhật hồ sơ thất bại: $e");
+  }
+}
+  // -----------------------------
+  // LOGIN
+  // -----------------------------
   @override
   Future<UserModel> login(String email, String password) async {
-    // 1. Gọi Service đăng nhập
-    final supabaseUser = await _service.login(email, password);
+    // 1. Gọi Service đăng nhập cục bộ (xác thực và tìm hồ sơ trong bảng users)
+    // LocalAuthService trả về Map<String, dynamic> nếu thành công
+    final userDataMap = await _authService.login(email, password);
     
-    // 2. Lấy metadata (dữ liệu phụ) từ Supabase User
-    final metadata = supabaseUser.userMetadata ?? {};
+    if (userDataMap == null) {
+      throw Exception("Đăng nhập thất bại: Sai email hoặc mật khẩu.");
+    }
 
-    // 3. Convert sang UserModel của app
-    // Helper parse role từ metadata
-    final roleStr = metadata['role'] as String? ?? 'candidate';
-    final role = roleStr == 'recruiter' ? UserRole.recruiter : UserRole.candidate;
-
-    return UserModel(
-      id: supabaseUser.id,
-      email: supabaseUser.email ?? '',
-      role: role,
-      fullName: metadata['full_name'],
-      avatar: metadata['avatar_url'],
-      companyName: metadata['company_name'],
-      taxCode: metadata['tax_code'],
-    );
+    // 2. Convert từ Map<String, dynamic> của SQLite sang UserModel
+    // ✅ Yêu cầu UserModel phải có factory UserModel.fromSqlite(Map<String, dynamic> map)
+    return UserModel.fromSqlite(userDataMap); 
   }
 
+  // -----------------------------
+  // REGISTER
+  // -----------------------------
   @override
   Future<UserModel> register({
     required String email,
@@ -41,59 +68,48 @@ class AuthRepositoryImpl implements AuthRepository {
     String? companyName,
     String? taxCode,
   }) async {
-    // 1. Chuẩn bị metadata để lưu vào Supabase
-    // Supabase cho phép lưu thông tin phụ vào trường 'data'
-    final Map<String, dynamic> metadata = {
-      'role': role == UserRole.recruiter ? 'recruiter' : 'candidate',
-      'full_name': fullName,
-    };
-
-    // Nếu là Nhà tuyển dụng thì lưu thêm thông tin công ty
-    if (role == UserRole.recruiter) {
-      metadata['company_name'] = companyName;
-      metadata['tax_code'] = taxCode;
-    }
-
-    // 2. Gọi Service đăng ký kèm metadata
-    final supabaseUser = await _service.register(email, password, metadata: metadata);
-// BƯỚC 2: Lưu thông tin chi tiết vào Database (Bảng 'users')
-    final userProfile = {
-      'id': supabaseUser.id, // Quan trọng: ID phải khớp với Auth ID
-      'email': email,
-      'full_name': fullName,
-      'role': role == UserRole.recruiter ? 'recruiter' : 'candidate',
-      'company_name': companyName,
-      'tax_code': taxCode,
-      // 'avatar_url': null (chưa có ảnh thì thôi)
-    };
-    try {
-       await _dbService.createUserProfile(userProfile);
-    } catch (e) {
-       // Nếu lưu DB lỗi, có thể cân nhắc xóa user bên Auth đi (Rollback)
-       // await _authService.deleteUser(supabaseUser.id);
-       throw Exception("Lỗi khi lưu hồ sơ: $e");
-    }
-    // 3. Trả về UserModel ngay lập tức
-    return UserModel(
-      id: supabaseUser.id,
-      email: supabaseUser.email ?? '',
+    // 1. Tạo Map người dùng từ các tham số (chưa có ID và Hash)
+    // ✅ Yêu cầu UserModel phải có toSqlite()
+    final initialMap = UserModel(
+      id: '', // ID tạm, sẽ được LocalAuthService ghi đè
+      email: email,
       role: role,
       fullName: fullName,
       companyName: companyName,
       taxCode: taxCode,
+    ).toSqlite();
+    
+    // 2. Gọi LocalAuthService để:
+    //    a. Hash mật khẩu
+    //    b. Tạo ID mới
+    //    c. Chèn bản ghi hoàn chỉnh vào bảng 'users' của SQLite
+    final registeredUserMap = await _authService.register(
+      userMap: initialMap,
+      rawPassword: password,
     );
+    
+    // 3. Trả về UserModel từ dữ liệu đã lưu
+    return UserModel.fromSqlite(registeredUserMap);
   }
 
+  // -----------------------------
+  // LOGOUT
+  // -----------------------------
   @override
   Future<void> logout() async {
-    await _service.logout();
+    // Logout cục bộ
+    await _authService.logout();
+    // Logic clear session/cache nếu cần
   }
 }
 
-// Provider nối Service vào Repository
+// -----------------------------
+// PROVIDER
+// -----------------------------
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  final authService = ref.watch(authServiceProvider);
-  // Lấy thêm DatabaseService
-  final dbService = ref.watch(databaseServiceProvider);
+  // ✅ Cập nhật Provider để watch các Service mới
+  final authService = ref.watch(localAuthServiceProvider); 
+  final dbService = ref.watch(sqliteServiceProvider);
+  
   return AuthRepositoryImpl(authService, dbService);
 });

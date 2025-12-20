@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "431493180274",
-    "project_id": "flutterapptimviec",
-    "storage_bucket": "flutterapptimviec.firebasestorage.app"
+    "project_number": "853187385874",
+    "project_id": "newfluttertimviec",
+    "storage_bucket": "newfluttertimviec.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:431493180274:android:5b48c06dd51d879b230beb",
+        "mobilesdk_app_id": "1:853187385874:android:260578c5a93e4b148096cb",
         "android_client_info": {
           "package_name": "com.example.app_tim_viec_flutter"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBBBWV-nhsjBC6YGcUmI9G5U2BJZUarYN8"
+          "current_key": "AIzaSyD7ez63Eb0sgSUKUF7_13jpofTtlFJuxxw"
         }
       ],
       "services": {

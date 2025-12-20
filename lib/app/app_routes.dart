@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter/material.dart';
 // AUTH
 import '../features/auth/views/login_page.dart';
 import '../features/auth/views/register_page.dart';
@@ -9,21 +8,25 @@ import '../domain/auth/models/user_model.dart';
 import '../features/dashboard/main_page.dart';
 import '../features/dashboard/recruiter_dashboard_page.dart';
 // JOBS
-
 import '../core/utils/router_utils.dart';
 import 'session/auth_state_provider.dart';
-// Thêm import này ở đầu file app_routes.dart
 import '../features/jobs/views/job_post_page.dart';
+//job_seeker
+import '../features/job_seeker/views/seeker_job_detail_page.dart'; // Import trang chi tiết
+//recuter
+import '../features/jobs/views/job_detail_page.dart';
+import '../features/chat/views/chat_detail_page.dart';
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
-
+  // LƯU Ý: Phải watch notifier để Router biết khi nào State thay đổi
+final authNotifier = ref.watch(authStateProvider.notifier);
+  final authState = ref.watch(authStateProvider); // Theo dõi state để dùng trong redirect
   return GoRouter(
     initialLocation: '/login',
     refreshListenable: GoRouterRefreshStream(
       ref.watch(authStateProvider.notifier).stream,
     ),
     redirect: (context, state) {
-  final loggedIn = authState.isLoggedIn;
+  final loggedIn = authState.user != null;
   final path = state.uri.toString();
 
   final isLoggingIn = path == '/login';
@@ -73,16 +76,51 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const MainPage(),
       ),
 
-            // 2. Đường cho Nhà tuyển dụng
-            GoRoute(
+  // 2. Đường cho Nhà tuyển dụng
+      GoRoute(
         path: '/dashboard-recruiter',
         builder: (_, __) => const RecruiterDashboardPage(),
       ),
-      // Route cho trang Đăng Tin (Thêm đoạn này vào)
+  // 3. Route cho trang Đăng Tin (Thêm đoạn này vào)
       GoRoute(
         path: '/jobs/post',
         builder: (_, __) => const JobPostPage(),
       ),
+  // 4. Route chi tiết công việc (Nhận id)
+    GoRoute(
+      path: '/jobs/detail/:id',
+      builder: (context, state) {
+        // Lấy id từ đường dẫn
+        final id = state.pathParameters['id']!;
+        return SeekerJobDetailPage(jobId: id);
+      },
+    ),
+    // 5. Route chi tiết dành cho NHÀ TUYỂN DỤNG (Recruiter)
+    // Đường dẫn này sẽ khớp với yêu cầu /recruiter/jobs/:id
+    GoRoute(
+      path: '/recruiter/jobs/:id',
+      builder: (context, state) {
+        final id = state.pathParameters['id']!;
+        return JobDetailPage(jobId: id); // Trang chứa JobDetailContent
+      },
+    ),
+// Trong app_routes.dart, thêm vào danh sách routes:
+      // 6. đến trang chat
+      GoRoute(
+        path: '/chat/:conversationId', // Tham số động :conversationId
+        builder: (context, state) {
+          final conversationId = state.pathParameters['conversationId']!;
+          return ChatDetailPage(conversationId: conversationId);
+        },
+      ),
+GoRoute(
+  path: '/jobs/edit/:id',
+  builder: (context, state) {
+    final id = state.pathParameters['id']!;
+    // Chúng ta sẽ truyền tham số isEditing = true vào JobPostPage để tái sử dụng
+    return JobPostPage(jobId: id, isEditing: true);
+  },
+),
     ],
   );
 });

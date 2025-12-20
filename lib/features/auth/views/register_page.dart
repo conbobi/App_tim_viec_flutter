@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../domain/auth/models/user_model.dart';
 import '../viewmodels/auth_viewmodel.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 // Chuyển sang Stateful để quản lý TextEditingController và Tab đang chọn
 class RegisterPage extends ConsumerStatefulWidget {

@@ -10,9 +10,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
+  google_fonts: ^6.3.3
+  intl: ^0.18.0
   cupertino_icons: ^1.0.8
-
+  file_picker: ^8.0.0
   # STATE MANAGEMENT
   flutter_riverpod: ^2.5.1
   hooks_riverpod: ^2.5.1
@@ -23,14 +24,15 @@ dependencies:
 
   # SUPABASE + STORAGE
   supabase_flutter: ^2.3.4
-
+  #firebase
+  firebase_core: ^2.27.0    # hoặc ^3.1.1 như bạn muốn
+  cloud_firestore: ^4.15.10 
+  firebase_auth: ^4.17.10
+  firebase_analytics: ^10.10.7
   # LOCAL STORAGE
   shared_preferences: ^2.2.2
-
-  # FIREBASE (optional)
-  firebase_core: ^3.1.1
-  firebase_analytics: ^11.0.1
-
+  sqflite: ^2.4.2
+  path: ^1.9.1
   # IMAGE + CACHE
   cached_network_image: ^3.3.1
 
@@ -39,6 +41,9 @@ dependencies:
   freezed_annotation: ^2.4.1
   http: ^1.6.0
   image_picker: ^1.2.1
+  path_provider: ^2.1.5
+  crypto: ^3.0.7
+  uuid: ^4.5.2
 
 dev_dependencies:
   flutter_test:

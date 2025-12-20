@@ -24,12 +24,20 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
   final Ref ref;
 
   AuthStateNotifier(this.ref) : super(AuthState(user: null));
-
+// Hàm này cực kỳ quan trọng
+// Hàm này cực kỳ quan trọng
+  void clearSession() {
+    // Chỉ cần set user về null, getter isLoggedIn sẽ tự hiểu là false
+    state = AuthState(user: null, loading: false);
+  }
   // Hàm này được gọi từ ViewModel sau khi Login/Register thành công
   void setUser(UserModel user) {
     state = AuthState(user: user);
   }
-
+// Trong AuthStateNotifier của bạn
+void updateUser(UserModel newUser) {
+  state = state.copyWith(user: newUser); // Hoặc logic cập nhật state tương ứng của bạn
+}
   // Hàm đăng xuất
   void logout() {
     state = AuthState(user: null);

@@ -13,6 +13,6 @@ abstract class AuthRepository {
     String? companyName,    // Chỉ có nếu là recruiter
     String? taxCode,        // Chỉ có nếu là recruiter
   });
-
+Future<void> updateProfile(UserModel user);
   Future<void> logout();
 }

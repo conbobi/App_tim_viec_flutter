@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../viewmodels/job_detail_viewmodel.dart';
 import '../viewmodels/job_post_viewmodel.dart';
 import 'dart:io'; // Để dùng kiểu File
 import '../../../core/widgets/image_picker_field.dart'; // Để dùng Widget ImagePickerFields
 class JobPostPage extends ConsumerStatefulWidget {
-  const JobPostPage({super.key});
-
+  const JobPostPage({super.key,this.jobId,this.isEditing = false,});
+  final String? jobId;    // Thêm dòng này
+  final bool isEditing;   // Thêm dòng này
   @override
   ConsumerState<JobPostPage> createState() => _JobPostPageState();
 }
@@ -17,17 +19,54 @@ class _JobPostPageState extends ConsumerState<JobPostPage> {
   final _reqController = TextEditingController();
   final _benefitController = TextEditingController();
   final _emailController = TextEditingController();
+  final _salaryController = TextEditingController();
+  final _locationController = TextEditingController();
+
   List<File> _selectedFiles = [];
   // Mặc định hạn nộp là 7 ngày sau
   DateTime _deadline = DateTime.now().add(const Duration(days: 7));
+@override
+  void initState() {
+    super.initState();
+    // Nếu là chế độ chỉnh sửa, thực hiện điền dữ liệu
+    if (widget.isEditing && widget.jobId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadJobData();
+      });
+    }
+  }
 
+  //load
+  void _loadJobData() async {
+    // 1. Phải dùng jobDetailViewModelProvider vì nó có .family để truyền ID
+    // 2. Phải dùng đúng Provider quản lý dữ liệu chi tiết bài đăng
+    final jobState = ref.read(jobDetailViewModelProvider(widget.jobId!));
+    
+    // Kiểm tra và đổ dữ liệu vào controller
+    jobState.whenData((job) {
+      if (job != null) {
+        _titleController.text = job.title;
+        _descController.text = job.description;
+        _reqController.text = job.requirements;
+        _benefitController.text = job.benefits;
+        _emailController.text = job.contactEmail;
+        _salaryController.text = job.salary;
+        _locationController.text = job.location;
+        setState(() {
+          _deadline = job.deadline;
+        });
+      }
+    });
+  }
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(jobPostViewModelProvider);
     final vm = ref.read(jobPostViewModelProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Đăng Tin Tuyển Dụng Mới")),
+      appBar: AppBar(
+        title: Text(widget.isEditing ? "Chỉnh sửa tin tuyển dụng" : "Đăng Tin Tuyển Dụng Mới"),
+            ) ,
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -42,6 +81,10 @@ class _JobPostPageState extends ConsumerState<JobPostPage> {
             const SizedBox(height: 10),
             TextField(controller: _emailController, decoration: const InputDecoration(labelText: "Email liên hệ")),
             const SizedBox(height: 20),
+            TextField(controller: _salaryController, decoration: const InputDecoration(labelText: "Mức lương (VD: 10-15 triệu)")),
+            const SizedBox(height: 10),
+            TextField(controller: _locationController, decoration: const InputDecoration(labelText: "Địa điểm làm việc")),
+            const SizedBox(height: 10),
                             // --- THÊM ĐOẠN NÀY VÀO nút chọn ảnh ---
                 ImagePickerField(
                   onImagesChanged: (files) {
@@ -80,22 +123,44 @@ class _JobPostPageState extends ConsumerState<JobPostPage> {
                 ? const Center(child: CircularProgressIndicator())
                 : ElevatedButton(
                     onPressed: () async {
-                      final success = await vm.postJob(
-                        title: _titleController.text,
-                        description: _descController.text,
-                        requirements: _reqController.text,
-                        benefits: _benefitController.text,
-                        email: _emailController.text,
-                        deadline: _deadline,
-                        imageFiles: _selectedFiles, // Truyền danh sách file ảnh vào đây
-                      );
+                    bool success;
+    
+              if (widget.isEditing) {
+                // LOGIC CẬP NHẬT
+                success = await vm.updateJob(
+                  jobId: widget.jobId!, // Phải có ID khi update
+                  title: _titleController.text,
+                  description: _descController.text,
+                  requirements: _reqController.text,
+                  benefits: _benefitController.text,
+                  email: _emailController.text,
+                  deadline: _deadline,
+                  salary: _salaryController.text,
+                  location: _locationController.text,
+                  imageFiles: _selectedFiles,
+                );
+              } else {
+                // LOGIC ĐĂNG MỚI
+                success = await vm.postJob(
+                  title: _titleController.text,
+                  description: _descController.text,
+                  requirements: _reqController.text,
+                  benefits: _benefitController.text,
+                  email: _emailController.text,
+                  deadline: _deadline,
+                  salary: _salaryController.text,
+                  location: _locationController.text,
+                  imageFiles: _selectedFiles,
+                );
+              }
                       
                       if (success && mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Đăng tin thành công!")));
+                        final message = widget.isEditing ? "Cập nhật thành công!" : "Đăng tin thành công!";
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
                         context.pop(); // Quay về dashboard
                       }
                     },
-                    child: const Text("ĐĂNG TIN NGAY"),
+                    child: Text(widget.isEditing ? "LƯU THAY ĐỔI" : "ĐĂNG TIN NGAY"),
                   ),
             ),
           ],
@@ -103,4 +168,5 @@ class _JobPostPageState extends ConsumerState<JobPostPage> {
       ),
     );
   }
+  
 }

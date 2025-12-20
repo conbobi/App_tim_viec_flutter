@@ -85,7 +85,7 @@ class SeekerJobDetailPage extends ConsumerWidget {
                       JobDetailSection(title: "Mô tả công việc", content: job.description, icon: Icons.description),
                       JobDetailSection(title: "Yêu cầu", content: job.requirements, icon: Icons.assignment_ind),
                       JobDetailSection(title: "Quyền lợi", content: job.benefits, icon: Icons.card_giftcard),
-                      
+                      JobDetailSection(title: "Mức lương", content: job.salary, icon: Icons.money),
                       // 4. Thông tin liên hệ
                       Container(
                         padding: const EdgeInsets.all(12),

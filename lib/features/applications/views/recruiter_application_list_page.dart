@@ -2,6 +2,7 @@ import 'package:app_tim_viec_flutter/domain/applications/models/application_mode
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../viewmodels/recruiter_applications_viewmodel.dart';
+import 'pdf_viewer_page.dart';
 
 class RecruiterApplicationListPage extends ConsumerWidget {
   const RecruiterApplicationListPage({super.key});
@@ -47,6 +48,21 @@ class RecruiterApplicationListPage extends ConsumerWidget {
                     : const Icon(Icons.check_circle, color: Colors.green),
                   onTap: () {
                     // Có thể mở xem file CV tại đây
+                    if (app.cvFileId.isNotEmpty) {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PDFViewerPage(
+                            filePath: app.cvFileId, // Đường dẫn file lưu trong máy
+                            title: "CV: ${app.title}",
+                          ),
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Hồ sơ này không đính kèm file CV.")),
+                      );
+                    }
                   },
                 ),
               );

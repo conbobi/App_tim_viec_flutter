@@ -92,7 +92,14 @@ Future<void> updateJob(JobModel job) async {
           StringUtils.isSalaryMatch(job.salary, filter.salary!)
         ).toList();
       }
-
+        // 1. Lọc theo Ngành nghề (MỚI)
+            if (filter.category != null && filter.category!.isNotEmpty) {
+              jobs = jobs.where((job) =>
+                // Giả sử trong JobModel bạn có trường category hoặc tag
+                StringUtils.fuzzyContains(job.description ?? "", filter.category!) ||
+                StringUtils.fuzzyContains(job.title, filter.category!)
+              ).toList();
+            }
       // --- Lọc theo phúc lợi ---
       if (filter.benefit != null && filter.benefit!.isNotEmpty) {
         jobs = jobs.where((job) =>

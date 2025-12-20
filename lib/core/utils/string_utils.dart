@@ -13,10 +13,22 @@ class StringUtils {
     // Xóa tất cả khoảng trắng và chuyển thường: "Dưới 10 triệu" -> "duoi10trieu"
     return str!.toLowerCase().replaceAll(RegExp(r'\s+'), '');
   }
-
+// Hàm loại bỏ dấu và chuyển về chữ thường
+  static String removeDiacritics(String str) {
+    var withDiacritics = 'áàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵđÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỊĐ';
+    var withoutDiacritics = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyydAAAAAAAAAAAAAAAAAEEEEEEEEEEEIIIIIOOOOOOOOOOOOOOOOOUUUUUUUUUUUYYYYYD';
+    
+    for (int i = 0; i < withDiacritics.length; i++) {
+      str = str.replaceAll(withDiacritics[i], withoutDiacritics[i]);
+    }
+    return str.toLowerCase();
+  }
   // 2. Tìm kiếm gần đúng (Fuzzy Search)
   static bool fuzzyContains(String source, String query) {
-    return normalize(source).contains(normalize(query));
+    if (source == null) return false;
+    final normalizedSource = removeDiacritics(source);
+    final normalizedQuery = removeDiacritics(query);
+    return normalizedSource.contains(normalizedQuery);
   }
 
   // 3. Tách số từ chuỗi (Logic quan trọng cho Lương)

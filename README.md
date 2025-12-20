@@ -185,69 +185,124 @@ Hệ thống xác thực hỗ trợ hai vai trò người dùng với luồng x�
 
 **Màn hình minh họa:**
 
-![Recruiter Dashboard](screenshots/recruiter_dashboard_page.png)
+Đăng nhập – Đăng ký
 
-#### Đối với Người tìm việc
-- Tìm kiếm việc làm
-- Lọc theo tiêu chí (lương, vị trí, hình thức làm việc)
-- Xem chi tiết công việc
+![Đăng nhập](screenshots/dang_nhap.png)
 
-**Màn hình minh họa:**
 
-![Job List - Seeker](screenshots/seeker_job_list_page.png)
+Màn hình đăng nhập hệ thống, xác thực người dùng và phân quyền theo vai trò.
+
+![Đăng ký người tìm việc](screenshots/dang_ki_tk_nguoi_tim_viec.png)
+
+
+Tạo tài khoản dành cho người tìm việc, lưu thông tin cá nhân ban đầu.
+
+![Đăng ký nhà tuyển dụng](screenshots/dang_ki_tk_nguoi_nha_tuyen_dung.png)
+
+
+Tạo tài khoản dành cho nhà tuyển dụng để đăng và quản lý tin tuyển dụng.
+
+Hồ sơ người dùng
+
+![Hồ sơ người tìm việc](screenshots/ho_so_ntv.png)
+
+
+Hiển thị thông tin cá nhân và hồ sơ nghề nghiệp của người tìm việc.
+
+![Chỉnh sửa hồ sơ người tìm việc](screenshots/chinh_sua_ho_so_ntv.png)
+
+
+Cho phép cập nhật thông tin hồ sơ, kỹ năng và kinh nghiệm làm việc.
+
+![Hồ sơ nhà tuyển dụng](screenshots/ho_so_ntd.png)
+
+
+Quản lý thông tin doanh nghiệp và tài khoản nhà tuyển dụng.
+
+Tìm kiếm – Lọc việc làm (Người tìm việc)
+
+![Danh sách việc làm](screenshots/chi_tiet_danh_sach_viec_ntv.png)
+
+
+Hiển thị danh sách các công việc đang tuyển dụng.
+
+![Tìm kiếm việc làm](screenshots/tim_kiem_danh_sach_viec_ntv.png)
+
+
+Tìm kiếm công việc theo từ khóa.
+
+![Lọc theo địa điểm](screenshots/loc_theo_dia_diem.png)
+
+
+Lọc công việc theo khu vực làm việc.
+
+![Lọc địa điểm trong danh sách việc](screenshots/loc_dia_diem_danh_sach_viec_ntv.png)
+
+
+Áp dụng bộ lọc địa điểm trực tiếp trên danh sách kết quả.
+
+![Bộ lọc nâng cao](screenshots/fillter_chon_them_bo_loc.png)
+
+
+Lọc theo nhiều tiêu chí như hình thức làm việc và mức lương.
+
+Ứng tuyển việc làm
+
+![Chọn CV PDF để ứng tuyển](screenshots/chon_cv_pdf_ung_tuyen_viec_ntv.png)
+
+
+Chọn và gửi CV dạng PDF khi ứng tuyển công việc.
+
+![Lịch sử ứng tuyển](screenshots/lich_su_ung_tuyen.png)
+
+
+Theo dõi các công việc đã ứng tuyển và trạng thái hồ sơ.
+
+Quản lý tuyển dụng (Nhà tuyển dụng)
+
+![Đăng tin tuyển dụng](screenshots/dag_tin_tuyen_dung_ntd.png)
+
+
+Tạo và đăng tin tuyển dụng mới.
+
+![Danh sách bài đăng tuyển dụng](screenshots/danh_sach_bai_dang_ntd.png)
+
+
+Quản lý các tin tuyển dụng đã đăng.
+
+![Duyệt đơn ứng tuyển](screenshots/duyet_don_ung_tuyen_ntd.png)
+
+
+Xem và xử lý hồ sơ ứng viên theo từng tin tuyển dụng.
+
+Nhắn tin
+
+![Danh sách lịch sử nhắn tin](screenshots/list_lich_su_nhan_tin_cua_ntv.png)
+
+
+Hiển thị danh sách các cuộc hội thoại của người tìm việc.
+
+![Chi tiết tin nhắn](screenshots/chi_tiet_tin_nhan_ntv.png)
+
+
+Gửi và nhận tin nhắn giữa người tìm việc và nhà tuyển dụng.
 
 ---
 
-### 4.3. Quy trình ứng tuyển
 
-- Người tìm việc nộp hồ sơ trực tiếp vào bài đăng tuyển dụng.
-- Theo dõi lịch sử ứng tuyển và trạng thái hồ sơ.
-- Nhà tuyển dụng xem và quản lý danh sách ứng viên theo từng công việc.
+## 5. Cài đặt và chạy dự án
 
-**Màn hình minh họa:**
-
-![Job Detail](screenshots/job_detail_page.png)
-
----
-
-### 4.4. Hệ thống chat
-
-- Tự động tạo cuộc hội thoại giữa Người tìm việc và Nhà tuyển dụng khi có tương tác.
-- Gửi và nhận tin nhắn thông qua logic xử lý cục bộ.
-- Dữ liệu hội thoại và tin nhắn được lưu trữ bằng SQLite.
-
-**Màn hình minh họa:**
-
-![Chat Detail](screenshots/chat_detail_page.png)
-
----
-
-## 5. Gợi ý bố cục ảnh chụp màn hình
-
-| Chức năng | Màn hình | Mô tả |
-|---------|---------|------|
-| Đăng nhập | `login_page.dart` | Giao diện đăng nhập với bố cục đơn giản |
-| Dashboard Người tìm việc | `seeker_job_list_page.dart` | Danh sách việc làm và thanh tìm kiếm |
-| Dashboard Nhà tuyển dụng | `recruiter_dashboard_page.dart` | Quản lý bài đăng và ứng viên |
-| Chi tiết công việc | `job_detail_page.dart` | Nội dung công việc và nút ứng tuyển |
-| Chat | `chat_detail_page.dart` | Giao diện nhắn tin |
-| Hồ sơ | `profile_page.dart` | Thông tin cá nhân hoặc doanh nghiệp |
-
----
-
-## 6. Cài đặt và chạy dự án
-
-### 6.1. Clone repository
+### 5.1. Clone repository
 ```bash
 git clone https://github.com/conbobi/App_tim_viec_flutter.git
 
-6.2. Cài đặt dependencies
+5.2. Cài đặt dependencies
 flutter pub get
 
-6.3. Khởi tạo cơ sở dữ liệu
+5.3. Khởi tạo cơ sở dữ liệu
 
 Cơ sở dữ liệu SQLite được khởi tạo tự động thông qua phương thức
 SQLiteService.init() khi ứng dụng khởi động.
 
-6.4. Chạy ứng dụng
+5.4. Chạy ứng dụng
 flutter run

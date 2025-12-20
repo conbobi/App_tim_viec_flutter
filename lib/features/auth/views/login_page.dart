@@ -28,12 +28,12 @@ class LoginPage extends ConsumerWidget {
           children: [
             TextField(
               controller: email,
-              decoration: const InputDecoration(labelText: "Email (admin)"),
+              decoration: const InputDecoration(labelText: "Email"),
             ),
             TextField(
               controller: pass,
               obscureText: true,
-              decoration: const InputDecoration(labelText: "Password (123)"),
+              decoration: const InputDecoration(labelText: "Password"),
             ),
             const SizedBox(height: 20),
             
